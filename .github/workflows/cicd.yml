@@ -67,7 +67,7 @@ jobs:
       - name: Build
         shell: bash -l {0}
         run: |
-          npm install --legacy-peer-deps && npm run build:standalone
+          npm install && npm run build:standalone
 
       - name: Deploy Build
         uses: peaceiris/actions-gh-pages@v4
