@@ -1,10 +1,11 @@
-import CodeMirror from "@mat3ra/cove/dist/other/codemirror";
 import {
     getProgrammingLanguageFromFileExtension,
     getUUID,
     refreshCodeMirror,
 } from "@mat3ra/code/dist/js/utils";
-
+import TabsMenu from "@mat3ra/cove/dist/mui/components/tabs/TabsMenu";
+import type { TabItem } from "@mat3ra/cove/dist/mui/components/tabs/types";
+import CodeMirror from "@mat3ra/cove/dist/other/codemirror";
 import type { PropertyHolderSchema } from "@mat3ra/esse/dist/js/types";
 import { ExecutionUnit } from "@mat3ra/wode";
 import Box from "@mui/material/Box";
@@ -13,11 +14,8 @@ import setClass from "classnames";
 import React, { useState } from "react";
 
 import { executionUnitHasConvergenceMonitor } from "../utils/executionUnitMonitors";
-import { buildEndpointTabItems, type UnitEndpoint } from "../utils/unitEndpoints";
+import { type UnitEndpoint, buildEndpointTabItems } from "../utils/unitEndpoints";
 import { UnitOutput } from "./UnitOutput";
-
-import TabsMenu from "@mat3ra/cove/dist/mui/components/tabs/TabsMenu";
-import type { TabItem } from "@mat3ra/cove/dist/mui/components/tabs/types";
 
 type ExecutionUnitInstance = InstanceType<typeof ExecutionUnit>;
 
@@ -165,16 +163,28 @@ export function ExecutionUnitViewer(props: ExecutionUnitViewerProps) {
     const activeTabIndex = tabs.findIndex((item) => item.id === activeTabId);
 
     return (
-        <Stack overflow="hidden" className="ExecutionUnitViewer fc-alt">
+        <Stack
+            className="ExecutionUnitViewer fc-alt"
+            sx={{
+                overflow: "hidden",
+            }}
+        >
             <TabsMenu tabs={tabs} activeTabIndex={activeTabIndex} variant="fullWidth" />
             <Stack
-                overflow="hidden"
-                display={isTabActive("input") ? undefined : "none"}
                 className={getActiveClassByTab("input")}
                 id={`${unit.flowchartId}-input`}
+                sx={{
+                    overflow: "hidden",
+                    display: isTabActive("input") ? undefined : "none",
+                }}
             >
                 <TabsMenu tabs={fileTabs} activeTabIndex={activeFileTabIndex} />
-                <Box overflow="auto" flex={1}>
+                <Box
+                    sx={{
+                        overflow: "auto",
+                        flex: 1,
+                    }}
+                >
                     {unit.input.map((file: ExecutionUnitInputRow, index: number) => {
                         const isActive = index === activeFileTabIndex;
                         return renderExecutionFile(index, file, isActive);
@@ -184,9 +194,11 @@ export function ExecutionUnitViewer(props: ExecutionUnitViewerProps) {
 
             {isTabActive("output") ? (
                 <Stack
-                    overflow="hidden"
                     className={getActiveClassByTab("output")}
                     id={`${unit.flowchartId}-output`}
+                    sx={{
+                        overflow: "hidden",
+                    }}
                 >
                     <TabsMenu
                         tabs={[
@@ -212,9 +224,11 @@ export function ExecutionUnitViewer(props: ExecutionUnitViewerProps) {
 
             {hasConvergenceMonitor && ConvergencesListComponent && isTabActive("charts") ? (
                 <Stack
-                    overflow="hidden"
                     className={getActiveClassByTab("charts")}
                     id={`${unit.flowchartId}-charts`}
+                    sx={{
+                        overflow: "hidden",
+                    }}
                 >
                     <ConvergencesListComponent
                         monitors={monitors}

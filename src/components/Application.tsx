@@ -6,14 +6,15 @@ import type {
     FlavorSchema,
 } from "@mat3ra/esse/dist/js/types";
 import { ApplicationRegistry } from "@mat3ra/standata";
+import Grid from "@mui/material/Grid";
 import type { SelectChangeEvent } from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Grid2 from "@mui/material/Unstable_Grid2/Grid2";
 import { uniqBy } from "lodash";
 import getValue from "lodash/get";
 import uniq from "lodash/uniq";
 import React, { useCallback, useMemo, useState } from "react";
+
 import {
     getApplicationByBuild,
     getApplicationByVersion,
@@ -120,7 +121,7 @@ export function Application({
         const { name } = application;
         const applications = registry.getApplications();
 
-        const newApplication = getApplicationByVersion(applications, name, version ? version : "");
+        const newApplication = getApplicationByVersion(applications, name, version || "");
         if (newApplication) {
             onApplicationUpdate(newApplication);
         }
@@ -247,11 +248,16 @@ export function Application({
 
     return (
         <Stack spacing={1} className={propsClassName ?? undefined} data-tid="application">
-            <Typography variant="subtitle2" color="text.primary">
+            <Typography
+                variant="subtitle2"
+                sx={{
+                    color: "text.primary",
+                }}
+            >
                 Application
             </Typography>
-            <Grid2 container columns={15} spacing={1}>
-                <Grid2 xs={15} sm={5} lg={colSpan}>
+            <Grid container columns={15} spacing={1}>
+                <Grid size={{ xs: 15, sm: 5, lg: colSpan }}>
                     <Select
                         id="select-application-name"
                         label="Name"
@@ -261,8 +267,8 @@ export function Application({
                         onChange={(e) => onNameSelect(selectSingleValueFromCoveSelect(e))}
                         formControlProps={{ disabled: !editable }}
                     />
-                </Grid2>
-                <Grid2 xs={15} sm={5} lg={colSpan}>
+                </Grid>
+                <Grid size={{ xs: 15, sm: 5, lg: colSpan }}>
                     <Select
                         id="select-application-version"
                         label="Version"
@@ -275,8 +281,8 @@ export function Application({
                             disabled: !editable,
                         }}
                     />
-                </Grid2>
-                <Grid2 xs={15} sm={5} lg={colSpan}>
+                </Grid>
+                <Grid size={{ xs: 15, sm: 5, lg: colSpan }}>
                     <Select
                         id="select-application-build"
                         label="Build"
@@ -286,9 +292,9 @@ export function Application({
                         size="small"
                         formControlProps={{ disabled: !editable }}
                     />
-                </Grid2>
+                </Grid>
                 {!showExec ? null : (
-                    <Grid2 xs={15} sm={5} lg={3}>
+                    <Grid size={{ xs: 15, sm: 5, lg: 3 }}>
                         <Select
                             id="select-application-executable"
                             label="Executable"
@@ -298,10 +304,10 @@ export function Application({
                             size="small"
                             formControlProps={{ disabled: !isExecEditable }}
                         />
-                    </Grid2>
+                    </Grid>
                 )}
                 {!showFlavor ? null : (
-                    <Grid2 xs={15} sm={5} lg={3}>
+                    <Grid size={{ xs: 15, sm: 5, lg: 3 }}>
                         <Select
                             id="select-application-flavor"
                             label="Flavor"
@@ -311,9 +317,9 @@ export function Application({
                             size="small"
                             formControlProps={{ disabled: !isFlavorEditable }}
                         />
-                    </Grid2>
+                    </Grid>
                 )}
-            </Grid2>
+            </Grid>
         </Stack>
     );
 }
