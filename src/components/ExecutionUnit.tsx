@@ -1,10 +1,15 @@
+import { refreshCodeMirror } from "@mat3ra/code/dist/js/utils";
+import { type NameResultSchema, safeMakeObject } from "@mat3ra/code/dist/js/utils/object";
+import { renderTextWithSubstitutes } from "@mat3ra/code/dist/js/utils/str";
 import Accordion from "@mat3ra/cove/dist/mui/components/accordion";
 import IconByName from "@mat3ra/cove/dist/mui/components/icon/IconByName";
-const AccordionComponent = Accordion as any;
-import { refreshCodeMirror } from "@mat3ra/code/dist/js/utils";
-import { renderTextWithSubstitutes } from "@mat3ra/code/dist/js/utils/str";
-import { type NameResultSchema, safeMakeObject } from "@mat3ra/code/dist/js/utils/object";
-import type { ExecutionUnitSchema, RuntimeItemSchema } from "@mat3ra/esse/dist/js/types";
+import TabsMenu from "@mat3ra/cove/dist/mui/components/tabs/TabsMenu";
+import type {
+    ExecutableSchema,
+    ExecutionUnitSchema,
+    FlavorSchema,
+    RuntimeItemSchema,
+} from "@mat3ra/esse/dist/js/types";
 import { ApplicationRegistry } from "@mat3ra/standata";
 import { type OrderedMaterial, ExecutionUnit as ExecutionUnitEntity } from "@mat3ra/wode";
 import type { AnySubworkflowUnit } from "@mat3ra/wode/dist/js/units/factory";
@@ -32,9 +37,7 @@ import {
     SideDrawer,
 } from "./SideDrawer";
 
-import TabsMenu from "@mat3ra/cove/dist/mui/components/tabs/TabsMenu";
-import type { ExecutableSchema, FlavorSchema } from "@mat3ra/esse/dist/js/types";
-
+const AccordionComponent = Accordion as any;
 
 export type ExecutionUnitProps = {
     unit: ExecutionUnitSchema;
@@ -294,13 +297,12 @@ export function ExecutionUnit({
                 console.warn(`Template render error for input[${index}]:`, error);
             }
         });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [renderingContext]);
 
     const onTemplateClick = useCallback((tabId: string) => {
         refreshCodeMirror(tabId);
     }, []);
-
 
     const setActiveTab = useCallback((next: number) => {
         setExecutionFileActiveTabIndex(0);
@@ -343,21 +345,23 @@ export function ExecutionUnit({
     return (
         <Stack spacing={2} className="ExecutionUnit" sx={{ py: 2 }}>
             <Stack className="ExecutionUnit-Stack" direction="column" spacing={2}>
-                {UnitPointerFieldComponent && unitPointerKeys.map((key) => (
-                    <UnitPointerFieldComponent
-                        key={key}
-                        label={key}
-                        selectedValue={unit[key] ?? ""}
-                        availableUnits={availableUnits()}
-                        onChange={(value) => handleUnitKeyUpdate(key, value)}
-                    />
-                ))}
+                {UnitPointerFieldComponent &&
+                    unitPointerKeys.map((key) => (
+                        <UnitPointerFieldComponent
+                            key={key}
+                            label={key}
+                            selectedValue={unit[key] ?? ""}
+                            availableUnits={availableUnits()}
+                            onChange={(value) => handleUnitKeyUpdate(key, value)}
+                        />
+                    ))}
             </Stack>
             <AccordionComponent
                 className="ExecutionUnit-Accordion"
                 id="execution-unit-details-accordion"
                 header="Details"
-                disableGutters>
+                disableGutters
+            >
                 <Stack spacing={1}>
                     <Application
                         editable={false}
@@ -387,10 +391,16 @@ export function ExecutionUnit({
                 isExpanded
                 header="Input"
                 disableGutters
-                className="ExecutionUnit-Accordion unit-input-editor">
+                className="ExecutionUnit-Accordion unit-input-editor"
+            >
                 <DrawerContainer>
                     <MainContent>
-                        <Stack direction="row" alignItems="center">
+                        <Stack
+                            direction="row"
+                            sx={{
+                                alignItems: "center",
+                            }}
+                        >
                             <TabsMenu tabs={tabs} activeTabIndex={activeTabIndex} />
                             {editable && (
                                 <IconButton onClick={onUnitInputAdd}>
@@ -443,7 +453,8 @@ export function ExecutionUnit({
                         </DrawerControlPanel>
                         <DrawerContent
                             open={isDrawerVisible}
-                            title={drawerContent === "context" ? "Context" : "Material"}>
+                            title={drawerContent === "context" ? "Context" : "Material"}
+                        >
                             {drawerContent === "context" && (
                                 <pre
                                     className="visible-rendering-context"
@@ -453,7 +464,8 @@ export function ExecutionUnit({
                                         padding: 10,
                                         minHeight: "100%",
                                         border: "none",
-                                    }}>
+                                    }}
+                                >
                                     {JSON.stringify(renderingContext ?? {}, null, "    ")}
                                 </pre>
                             )}
