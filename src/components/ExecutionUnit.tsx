@@ -23,6 +23,7 @@ import {
     type ExecutionUnitInput,
     ExecutionUnitInputFilePanel,
 } from "./ExecutionUnitInputFilePanel";
+import { getInputSchemaIndex } from "../utils/inputCompletion";
 import {
     DrawerContainer,
     DrawerContent,
@@ -419,6 +420,13 @@ export function ExecutionUnit({
                                 lineWrapping={lineWrapping}
                                 adjustable={adjustable}
                                 isStandalone={isStandalone}
+                                schemaIndex={getInputSchemaIndex(
+                                    unit.application.name,
+                                    unit.application.version,
+                                    unit.executable.name,
+                                    inputRow.template.name,
+                                )}
+                                renderingContext={renderingContext}
                             />
                         ))}
                     </MainContent>
