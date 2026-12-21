@@ -2,10 +2,16 @@ import CodeMirror from "@mat3ra/cove/dist/other/codemirror";
 import { getProgrammingLanguageFromFileExtension } from "@mat3ra/code/dist/js/utils";
 import type { ExecutionUnitInputItemSchema } from "@mat3ra/esse/dist/js/types";
 import Stack from "@mui/material/Stack";
-import React from "react";
+import React, { useMemo, useRef } from "react";
 
 import TabsMenu from "@mat3ra/cove/dist/mui/components/tabs/TabsMenu";
 import type { TabItem } from "@mat3ra/cove/dist/mui/components/tabs/types";
+
+import {
+    type CompletionResources,
+    createInputCompletionSource,
+    type InputSchemaIndex,
+} from "../utils/inputCompletion";
 
 /** `input[]` row for an execution unit; optional `name` is set by `setInputItemNameByIndex` for tab labels. */
 export type ExecutionUnitInput = ExecutionUnitInputItemSchema & {
@@ -26,6 +32,10 @@ type ExecutionUnitInputFilePanelProps = {
     lineWrapping: boolean;
     adjustable?: boolean;
     isStandalone?: boolean;
+    /** Schema of this file's input format, for keyword and value suggestions in the template. */
+    schemaIndex?: InputSchemaIndex;
+    /** Context the template is rendered with, for suggestions inside `{{ }}` and `{% %}`. */
+    renderingContext?: Record<string, unknown>;
 };
 
 const codeMirrorDefaults: Record<string, unknown> = {
@@ -48,7 +58,17 @@ export function ExecutionUnitInputFilePanel({
     lineWrapping,
     adjustable,
     isStandalone,
+    schemaIndex,
+    renderingContext,
 }: ExecutionUnitInputFilePanelProps) {
+    // One completion source for the editor's lifetime, reading the current schema and context.
+    const completionResources = useRef<CompletionResources>({});
+    completionResources.current = { schemaIndex, renderingContext };
+    const templateCompletions = useMemo(
+        () => createInputCompletionSource(() => completionResources.current),
+        [],
+    );
+
     const contentTabIdString = `template-${index}`;
     const previewTabIdString = `preview-${index}`;
 
@@ -91,6 +111,7 @@ export function ExecutionUnitInputFilePanel({
                 <CodeMirror
                     content={input.template.content}
                     updateContent={onContentUpdate}
+                    completions={templateCompletions}
                     language={getProgrammingLanguageFromFileExtension(
                         input.template.name,
                         "jinja2",
