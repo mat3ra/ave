@@ -49,7 +49,7 @@
         "@emotion/styled": "^11.11.0",
         "@mat3ra/ade": "2026.8.18-0",
         "@mat3ra/code": "2026.8.18-0",
-        "@mat3ra/cove": "https://github.com/mat3ra/cove/releases/download/wip-de3e36c/cove.tgz",
+        "@mat3ra/cove": "https://github.com/mat3ra/cove/releases/download/wip-dfab155/cove.tgz",
         "@mat3ra/esse": "2026.9.6-1",
         "@mat3ra/ide": "2026.8.18-0",
         "@mat3ra/made": "2026.8.26-0",
