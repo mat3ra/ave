@@ -16,8 +16,8 @@ import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import ReactDOM from "react-dom";
+import React, { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
 
 import { ExecutionUnit } from "../components/ExecutionUnit";
 
@@ -303,11 +303,16 @@ async function init() {
 
     console.log("AVE standalone: mounting React app, schemas registered:", JSONSchemasInterface.schemasCache?.size);
 
-    ReactDOM.render(
-        <ThemeProvider>
-            <AveStandalone />
-        </ThemeProvider>,
-        document.getElementById("root"),
+    const container = document.getElementById("root");
+    if (!container) {
+        throw new Error("Root element not found");
+    }
+    createRoot(container).render(
+        <StrictMode>
+            <ThemeProvider>
+                <AveStandalone />
+            </ThemeProvider>
+        </StrictMode>,
     );
 }
 

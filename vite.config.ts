@@ -24,7 +24,7 @@ export default defineConfig({
         __dirname: JSON.stringify(__dirname),
     },
     resolve: {
-        dedupe: ["@mat3ra/esse", "@mui/material", "@mui/styles", "@emotion/react", "@emotion/styled"],
+        dedupe: ["@mat3ra/esse", "@mui/material", "@emotion/react", "@emotion/styled"],
         alias: [
             {
                 find: /^vite-plugin-node-polyfills\/shims\/(.*)$/,
