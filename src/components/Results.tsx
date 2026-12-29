@@ -1,8 +1,9 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import Checkbox from "@mat3ra/cove/dist/mui/components/checkbox/Checkbox";
-const CheckboxComponent = Checkbox as any;
 import Grid from "@mui/material/Grid";
 import React from "react";
+
+const CheckboxComponent = Checkbox as any;
 
 export type ResultsAllowedItem = { name: string };
 
@@ -26,14 +27,23 @@ export function Results({
     return (
         <Grid container spacing={1} className={className} data-tid={data_tid}>
             {children && (
-                <Grid item xs={12} container spacing={2}>
+                <Grid container spacing={2} size={12}>
                     {children}
                 </Grid>
             )}
-            <Grid item xs={12} container columnSpacing={1}>
+            <Grid container columnSpacing={1} size={12}>
                 {allowed.map((result) => {
                     return (
-                        <Grid item key={result.name} id={result.name} xs={12} sm={6} md={4} lg={3}>
+                        <Grid
+                            key={result.name}
+                            id={result.name}
+                            size={{
+                                xs: 12,
+                                sm: 6,
+                                md: 4,
+                                lg: 3,
+                            }}
+                        >
                             <CheckboxComponent
                                 label={result.name}
                                 checked={selected.includes(result.name)}

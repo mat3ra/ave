@@ -1,11 +1,10 @@
-import CodeMirror from "@mat3ra/cove/dist/other/codemirror";
 import { getProgrammingLanguageFromFileExtension } from "@mat3ra/code/dist/js/utils";
+import TabsMenu from "@mat3ra/cove/dist/mui/components/tabs/TabsMenu";
+import type { TabItem } from "@mat3ra/cove/dist/mui/components/tabs/types";
+import CodeMirror from "@mat3ra/cove/dist/other/codemirror";
 import type { ExecutionUnitInputItemSchema } from "@mat3ra/esse/dist/js/types";
 import Stack from "@mui/material/Stack";
 import React from "react";
-
-import TabsMenu from "@mat3ra/cove/dist/mui/components/tabs/TabsMenu";
-import type { TabItem } from "@mat3ra/cove/dist/mui/components/tabs/types";
 
 /** `input[]` row for an execution unit; optional `name` is set by `setInputItemNameByIndex` for tab labels. */
 export type ExecutionUnitInput = ExecutionUnitInputItemSchema & {
@@ -77,17 +76,23 @@ export function ExecutionUnitInputFilePanel({
 
     return (
         <Stack
-            display={isActive ? undefined : "none"}
             spacing={2}
             id={String(index)}
-            className={`ExecutionFile ${isActive ? "active" : ""}`}>
+            className={`ExecutionFile ${isActive ? "active" : ""}`}
+            sx={{
+                display: isActive ? undefined : "none",
+            }}
+        >
             <TabsMenu tabs={fileTabs} activeTabIndex={activeInnerTabIndex} sx={{ fontSize: 12 }} />
             <Stack
-                display={activeInnerTabIndex === 0 ? undefined : "none"}
                 spacing={2}
                 id={contentTabIdString}
                 key={contentTabIdString}
-                className={`ContentTabPane ${activeInnerTabIndex === 0 ? "active" : ""}`}>
+                className={`ContentTabPane ${activeInnerTabIndex === 0 ? "active" : ""}`}
+                sx={{
+                    display: activeInnerTabIndex === 0 ? undefined : "none",
+                }}
+            >
                 <CodeMirror
                     content={input.template.content}
                     updateContent={onContentUpdate}
@@ -95,19 +100,24 @@ export function ExecutionUnitInputFilePanel({
                         input.template.name,
                         "jinja2",
                     )}
-                    options={{
-                        ...codeMirrorDefaults,
-                        autoSave: true,
-                        lineWrapping,
-                    } as any}
+                    options={
+                        {
+                            ...codeMirrorDefaults,
+                            autoSave: true,
+                            lineWrapping,
+                        } as any
+                    }
                 />
             </Stack>
             <Stack
-                display={activeInnerTabIndex === 1 ? undefined : "none"}
                 spacing={2}
                 key={previewTabIdString}
                 id={previewTabIdString}
-                className={`PreviewTabPane ${activeInnerTabIndex === 1 ? "active" : ""}`}>
+                className={`PreviewTabPane ${activeInnerTabIndex === 1 ? "active" : ""}`}
+                sx={{
+                    display: activeInnerTabIndex === 1 ? undefined : "none",
+                }}
+            >
                 <CodeMirror
                     content={renderedContent}
                     updateContent={onRenderedUpdate}
@@ -115,11 +125,13 @@ export function ExecutionUnitInputFilePanel({
                         input.template.name,
                         "jinja2",
                     )}
-                    options={{
-                        ...codeMirrorDefaults,
-                        readOnly: !adjustable || isStandalone,
-                        lineWrapping,
-                    } as any}
+                    options={
+                        {
+                            ...codeMirrorDefaults,
+                            readOnly: !adjustable || isStandalone,
+                            lineWrapping,
+                        } as any
+                    }
                 />
             </Stack>
         </Stack>

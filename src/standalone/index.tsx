@@ -1,11 +1,10 @@
 import ThemeProvider from "@mat3ra/cove/dist/theme/provider/ThemeProvider";
 import JSONSchemasInterface from "@mat3ra/esse/dist/js/esse/JSONSchemasInterface";
 import esseSchemas from "@mat3ra/esse/dist/js/schemas.json";
-import type { JSONSchema7 } from "json-schema";
 import type { ExecutionUnitSchema } from "@mat3ra/esse/dist/js/types";
-import StandataDriver from "@mat3ra/standata/dist/js/StandataDriver";
 import { ApplicationRegistry } from "@mat3ra/standata";
 import { MaterialStandata } from "@mat3ra/standata/dist/js/material";
+import StandataDriver from "@mat3ra/standata/dist/js/StandataDriver";
 import { ExecutionUnit as WodeExecutionUnit } from "@mat3ra/wode";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -16,8 +15,9 @@ import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import ReactDOM from "react-dom";
+import type { JSONSchema7 } from "json-schema";
+import React, { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
 
 import { ExecutionUnit } from "../components/ExecutionUnit";
 
@@ -32,7 +32,8 @@ const registry = new ApplicationRegistry();
 // Load default material (Silicon FCC) for the rendering context
 const materialStandata = new MaterialStandata();
 const allMaterials = materialStandata.getAll();
-const defaultMaterial = allMaterials.find((m: any) => m.name?.includes("Silicon")) ?? allMaterials[0];
+const defaultMaterial =
+    allMaterials.find((m: any) => m.name?.includes("Silicon")) ?? allMaterials[0];
 const defaultMaterials = [defaultMaterial] as any[];
 const defaultRenderingContext: Record<string, unknown> = { MATERIAL: defaultMaterial };
 
@@ -154,7 +155,7 @@ function AveStandalone() {
         if (selectedApp && selectedExecutable && selectedFlavor) {
             loadFromStandata();
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedApp?.name, selectedExecutable?.name, selectedFlavor?.name]);
 
     const loadFromJson = useCallback(() => {
@@ -172,7 +173,12 @@ function AveStandalone() {
     }, []);
 
     return (
-        <Stack height="100vh" overflow="hidden">
+        <Stack
+            sx={{
+                height: "100vh",
+                overflow: "hidden",
+            }}
+        >
             {/* Toolbar */}
             <Box
                 sx={{
@@ -185,8 +191,15 @@ function AveStandalone() {
                     alignItems: "center",
                     gap: 2,
                     flexWrap: "wrap",
-                }}>
-                <Typography variant="subtitle1" fontWeight="bold" sx={{ mr: 1 }}>
+                }}
+            >
+                <Typography
+                    variant="subtitle1"
+                    sx={{
+                        fontWeight: "bold",
+                        mr: 1,
+                    }}
+                >
                     AVE — Application Viewer/Editor
                 </Typography>
 
@@ -195,7 +208,8 @@ function AveStandalone() {
                     <Select
                         value={selectedAppName}
                         label="Application"
-                        onChange={(e) => setSelectedAppName(e.target.value)}>
+                        onChange={(e) => setSelectedAppName(e.target.value)}
+                    >
                         {defaultAppNames.map((name) => (
                             <MenuItem key={name} value={name}>
                                 {name}
@@ -209,7 +223,8 @@ function AveStandalone() {
                     <Select
                         value={selectedExecutable?.name ?? ""}
                         label="Executable"
-                        onChange={(e) => setSelectedExecName(e.target.value)}>
+                        onChange={(e) => setSelectedExecName(e.target.value)}
+                    >
                         {availableExecutables.map((e) => (
                             <MenuItem key={e.name} value={e.name}>
                                 {e.name}
@@ -223,7 +238,8 @@ function AveStandalone() {
                     <Select
                         value={selectedFlavor?.name ?? ""}
                         label="Flavor"
-                        onChange={(e) => setSelectedFlavorName(e.target.value)}>
+                        onChange={(e) => setSelectedFlavorName(e.target.value)}
+                    >
                         {availableFlavors.map((f) => (
                             <MenuItem key={f.name} value={f.name}>
                                 {f.name}
@@ -269,7 +285,13 @@ function AveStandalone() {
             </Box>
 
             {/* Main content */}
-            <Box flex={1} overflow="auto" sx={{ p: 2 }}>
+            <Box
+                sx={{
+                    flex: 1,
+                    overflow: "auto",
+                    p: 2,
+                }}
+            >
                 {unit ? (
                     <ExecutionUnit
                         unit={unit as any}
@@ -282,7 +304,13 @@ function AveStandalone() {
                         materialsIndex={0}
                     />
                 ) : (
-                    <Typography color="text.secondary" sx={{ mt: 4, textAlign: "center" }}>
+                    <Typography
+                        sx={{
+                            color: "text.secondary",
+                            mt: 4,
+                            textAlign: "center",
+                        }}
+                    >
                         Select an application above to load a unit.
                     </Typography>
                 )}
@@ -295,19 +323,26 @@ async function init() {
     // Dynamic import ensures we get the SAME JSONSchemasInterface instance
     // that @mat3ra/wode's pre-bundled chunk already loaded — avoids the Vite
     // singleton split where static imports resolve a separate pre-built copy.
-    const { default: JSONSchemasInterface } = await import(
-        "@mat3ra/esse/dist/js/esse/JSONSchemasInterface"
-    );
+    const { default: JSONSchemasInterface } =
+        await import("@mat3ra/esse/dist/js/esse/JSONSchemasInterface");
     const { default: esseSchemas } = await import("@mat3ra/esse/dist/js/schemas.json");
     JSONSchemasInterface.setSchemas(esseSchemas as unknown as JSONSchema7[]);
 
-    console.log("AVE standalone: mounting React app, schemas registered:", JSONSchemasInterface.schemasCache?.size);
+    console.log(
+        "AVE standalone: mounting React app, schemas registered:",
+        JSONSchemasInterface.schemasCache?.size,
+    );
 
-    ReactDOM.render(
-        <ThemeProvider>
-            <AveStandalone />
-        </ThemeProvider>,
-        document.getElementById("root"),
+    const container = document.getElementById("root");
+    if (!container) {
+        throw new Error("Root element not found");
+    }
+    createRoot(container).render(
+        <StrictMode>
+            <ThemeProvider>
+                <AveStandalone />
+            </ThemeProvider>
+        </StrictMode>,
     );
 }
 

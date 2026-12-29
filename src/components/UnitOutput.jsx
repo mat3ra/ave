@@ -94,7 +94,13 @@ class UnitOutput extends React.Component {
         const { unit, output } = this.props;
 
         return (
-            <Stack overflow="hidden" className="UnitOutput" position="relative">
+            <Stack
+                className="UnitOutput"
+                sx={{
+                    overflow: "hidden",
+                    position: "relative",
+                }}
+            >
                 {/* Scroll up/down triggers */}
                 <ButtonGroup
                     className="btn-group"
@@ -106,29 +112,36 @@ class UnitOutput extends React.Component {
                         top: 0,
                         my: 1,
                         mx: 2,
-                    }}>
+                    }}
+                >
                     <Button
                         className="btn btn-outline"
                         onClick={this.scrollToTop}
-                        style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+                    >
                         <IconByName name="shapes.arrow.upAlt" />
                     </Button>
                     <Button
                         className="btn btn-outline"
                         onClick={this.scrollToBottom}
-                        style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+                    >
                         <IconByName name="shapes.arrow.downAlt" />
                     </Button>
                 </ButtonGroup>
                 <Box
-                    overflow="auto"
                     ref={(e) => {
                         this.outputEl = e;
-                    }}>
+                    }}
+                    sx={{
+                        overflow: "auto",
+                    }}
+                >
                     <pre
                         className="unit-output"
                         id={`${unit.flowchartId}-output`}
-                        onScroll={_.debounce(this.onScroll, 100)}>
+                        onScroll={_.debounce(this.onScroll, 100)}
+                    >
                         {output}
                     </pre>
                 </Box>
